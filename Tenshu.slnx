@@ -7,4 +7,16 @@
     <File Path="nuget.config" />
     <File Path="README.md" />
   </Folder>
+  <Folder Name="/Sources/" />
+  <Folder Name="/Sources/Controllers/">
+    <Project Path="Sources\MadWorldEU.Tenshu.Controllers.Api\Api.csproj" />
+    <Project Path="Sources\MadWorldEU.Tenshu.Controllers.Portal\Portal.csproj" />
+  </Folder>
+  <Folder Name="/Sources/Core/">
+    <Project Path="Sources\MadWorldEU.Tenshu.Core.Application\Application.csproj" />
+    <Project Path="Sources\MadWorldEU.Tenshu.Core.Contracts\Contracts.csproj" />
+    <Project Path="Sources\MadWorldEU.Tenshu.Core.Domain\Domain.csproj" />
+  </Folder>
+  <Folder Name="/Sources/Infrastructures/" />
+  <Folder Name="/Tests/" />
 </Solution>
