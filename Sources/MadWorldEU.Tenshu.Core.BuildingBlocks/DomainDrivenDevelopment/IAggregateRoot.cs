@@ -6,7 +6,9 @@ namespace MadWorldEU.Tenshu.DomainDrivenDevelopment;
 /// </summary>
 public interface IAggregateRoot
 {
+    /// <summary>The domain events raised since the aggregate was loaded or last cleared.</summary>
     IReadOnlyCollection<IDomainEvent> DomainEvents { get; }
 
+    /// <summary>Removes all recorded domain events, usually after they were dispatched.</summary>
     void ClearDomainEvents();
 }

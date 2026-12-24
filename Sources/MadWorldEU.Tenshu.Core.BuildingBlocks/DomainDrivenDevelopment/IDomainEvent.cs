@@ -6,5 +6,6 @@ namespace MadWorldEU.Tenshu.DomainDrivenDevelopment;
 /// </summary>
 public interface IDomainEvent
 {
+    /// <summary>When the event happened, in UTC.</summary>
     DateTimeOffset OccurredOn { get; }
 }

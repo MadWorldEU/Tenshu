@@ -6,5 +6,6 @@ namespace MadWorldEU.Tenshu.DomainDrivenDevelopment;
 /// </summary>
 public abstract record DomainEvent : IDomainEvent
 {
+    /// <inheritdoc />
     public DateTimeOffset OccurredOn { get; init; } = DateTimeOffset.UtcNow;
 }

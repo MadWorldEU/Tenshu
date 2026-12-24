@@ -4,8 +4,10 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace MadWorldEU.Tenshu.Emails;
 
+/// <summary>Maps <see cref="EmailRegistration"/> to its table: one column per value object and a unique index on owner and email.</summary>
 public sealed class EmailConfiguration : IEntityTypeConfiguration<EmailRegistration>
 {
+    /// <inheritdoc />
     public void Configure(EntityTypeBuilder<EmailRegistration> builder)
     {
         builder.HasKey(r => r.Id);

@@ -9,13 +9,19 @@ public abstract class AggregateRoot<TId> : Entity<TId>, IAggregateRoot
 {
     private readonly List<IDomainEvent> _domainEvents = [];
 
+    /// <summary>Creates the aggregate root with the given identifier.</summary>
+    /// <param name="id">The identifier of the aggregate.</param>
     protected AggregateRoot(TId id) : base(id)
     {
     }
 
+    /// <inheritdoc />
     public IReadOnlyCollection<IDomainEvent> DomainEvents => _domainEvents.AsReadOnly();
 
+    /// <summary>Records a domain event, to be dispatched after the aggregate is saved.</summary>
+    /// <param name="domainEvent">The event that happened.</param>
     protected void RaiseDomainEvent(IDomainEvent domainEvent) => _domainEvents.Add(domainEvent);
 
+    /// <inheritdoc />
     public void ClearDomainEvents() => _domainEvents.Clear();
 }
