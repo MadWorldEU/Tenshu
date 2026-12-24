@@ -1,0 +1,38 @@
+@* Inline icons, so the portal needs no icon font or external library. They inherit the text color. *@
+<svg class="icon" width="@Size" height="@Size" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+     stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    @switch (Name)
+    {
+        case "home":
+            <path d="M3 10.5 12 3l9 7.5" /><path d="M5 9.5V21h14V9.5" /><path d="M10 21v-6h4v6" />
+            break;
+        case "mail":
+            <rect x="3" y="5" width="18" height="14" rx="2" /><path d="m3 7 9 6 9-6" />
+            break;
+        case "wallet":
+            <path d="M3 7a2 2 0 0 1 2-2h13v4" /><path d="M3 7v11a2 2 0 0 0 2 2h15V9H5a2 2 0 0 1-2-2Z" /><circle cx="16" cy="14.5" r="1.2" />
+            break;
+        case "running":
+            <circle cx="14" cy="4.5" r="1.8" /><path d="m7 21 3.5-6 3 2.5V22" /><path d="M5.5 11.5 9 8.5l4 1 2.5 3.5 3 .5" /><path d="m10.5 15-1.5-6" />
+            break;
+        case "menu":
+            <path d="M4 6h16M4 12h16M4 18h16" />
+            break;
+        case "close":
+            <path d="M6 6l12 12M18 6 6 18" />
+            break;
+        case "arrow-right":
+            <path d="M5 12h14" /><path d="m13 6 6 6-6 6" />
+            break;
+    }
+</svg>
+
+@code {
+    /// <summary>The icon to show: home, mail, wallet, running, menu, close or arrow-right.</summary>
+    [Parameter, EditorRequired]
+    public string Name { get; set; } = "";
+
+    /// <summary>The width and height in pixels.</summary>
+    [Parameter]
+    public int Size { get; set; } = 20;
+}

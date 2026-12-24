@@ -1,7 +1,32 @@
-﻿@page "/"
+@page "/"
 
-<PageTitle>Home</PageTitle>
+<PageTitle>Overview · Tenshu</PageTitle>
 
-<h1>Hello, world!</h1>
+<header class="page-header">
+    <p class="eyebrow">Tenshu</p>
+    <h1>Overview</h1>
+    <p class="lead">Everything you manage, in one place.</p>
+</header>
 
-Welcome to your new app.
+<div class="section-grid">
+    <a class="section-card section-emails" href="emails">
+        <span class="section-icon"><Icon Name="mail" Size="22" /></span>
+        <h2>Emails</h2>
+        <p>Which email address you used at which company.</p>
+        <span class="section-link">Open <Icon Name="arrow-right" Size="16" /></span>
+    </a>
+
+    <a class="section-card section-finances" href="finances">
+        <span class="section-icon"><Icon Name="wallet" Size="22" /></span>
+        <h2>Finances</h2>
+        <p>Your income, expenses and budgets.</p>
+        <span class="section-link">Open <Icon Name="arrow-right" Size="16" /></span>
+    </a>
+
+    <a class="section-card section-running" href="running">
+        <span class="section-icon"><Icon Name="running" Size="22" /></span>
+        <h2>Running</h2>
+        <p>Your training schedule and runs.</p>
+        <span class="section-link">Open <Icon Name="arrow-right" Size="16" /></span>
+    </a>
+</div>

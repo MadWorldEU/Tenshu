@@ -1,0 +1,45 @@
+<aside class="sidebar">
+    <div class="top-bar">
+        <a class="brand" href="">
+            <span class="brand-mark" aria-hidden="true">天</span>
+            <span class="brand-name">Tenshu</span>
+        </a>
+
+        <button type="button" class="menu-toggle" aria-label="Toggle navigation" aria-expanded="@(_isOpen ? "true" : "false")" @onclick="Toggle">
+            <Icon Name="@(_isOpen ? "close" : "menu")" />
+        </button>
+    </div>
+
+    <nav class="nav @(_isOpen ? "open" : null)" @onclick="Close">
+        <NavLink class="nav-link" href="" Match="NavLinkMatch.All">
+            <Icon Name="home" />
+            <span>Overview</span>
+        </NavLink>
+
+        <p class="nav-section">Manage</p>
+
+        <NavLink class="nav-link section-emails" href="emails">
+            <Icon Name="mail" />
+            <span>Emails</span>
+        </NavLink>
+
+        <NavLink class="nav-link section-finances" href="finances">
+            <Icon Name="wallet" />
+            <span>Finances</span>
+        </NavLink>
+
+        <NavLink class="nav-link section-running" href="running">
+            <Icon Name="running" />
+            <span>Running</span>
+        </NavLink>
+    </nav>
+</aside>
+
+@code {
+    // Only used on small screens, where the navigation is hidden behind the menu button.
+    private bool _isOpen;
+
+    private void Toggle() => _isOpen = !_isOpen;
+
+    private void Close() => _isOpen = false;
+}

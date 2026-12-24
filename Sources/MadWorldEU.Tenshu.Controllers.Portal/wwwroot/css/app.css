@@ -1,3 +1,203 @@
+/* ---- Design tokens ---- */
+:root {
+    color-scheme: light;
+    --sidebar-width: 15rem;
+
+    --background: #f6f7f9;
+    --surface: #ffffff;
+    --surface-hover: #eef0f4;
+    --border: #e2e5eb;
+    --text: #161a23;
+    --text-muted: #5d6576;
+
+    --accent: #3f51d8;
+    --accent-contrast: #ffffff;
+
+    /* One color per section, used for icons, active states and cards. */
+    --emails: #2f6fe4;
+    --finances: #12895f;
+    --running: #e0661b;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        color-scheme: dark;
+        --background: #0f1218;
+        --surface: #161a22;
+        --surface-hover: #1f2430;
+        --border: #2a303d;
+        --text: #e9ecf2;
+        --text-muted: #9aa3b5;
+
+        --accent: #7b8cff;
+        --accent-contrast: #0f1218;
+
+        --emails: #6aa1ff;
+        --finances: #3ccf93;
+        --running: #ff9a5a;
+    }
+}
+
+/* ---- Base ---- */
+*, *::before, *::after {
+    box-sizing: border-box;
+}
+
+html, body {
+    margin: 0;
+    background: var(--background);
+    color: var(--text);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    font-size: 16px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3 {
+    margin: 0;
+    line-height: 1.25;
+    letter-spacing: -0.01em;
+}
+
+h1:focus {
+    outline: none;
+}
+
+a {
+    color: var(--accent);
+}
+
+.icon {
+    flex-shrink: 0;
+}
+
+/* Sets the color of a section for everything inside it. */
+.section-emails { --section-color: var(--emails); }
+.section-finances { --section-color: var(--finances); }
+.section-running { --section-color: var(--running); }
+
+/* ---- Page header ---- */
+.page-header {
+    margin-bottom: 2rem;
+}
+
+.page-header h1 {
+    font-size: clamp(1.75rem, 3vw, 2.25rem);
+    font-weight: 700;
+}
+
+.eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin: 0 0 0.5rem;
+    color: var(--section-color, var(--accent));
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.lead {
+    margin: 0.5rem 0 0;
+    max-width: 40rem;
+    color: var(--text-muted);
+    font-size: 1.05rem;
+}
+
+/* ---- Section cards (overview) ---- */
+.section-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+    gap: 1rem;
+}
+
+.section-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding: 1.5rem;
+    border: 1px solid var(--border);
+    border-radius: 0.9rem;
+    background: var(--surface);
+    color: var(--text);
+    text-decoration: none;
+    transition: border-color 0.15s ease, transform 0.15s ease;
+}
+
+.section-card:hover {
+    border-color: var(--section-color);
+    transform: translateY(-2px);
+}
+
+.section-card h2 {
+    margin-top: 0.5rem;
+    font-size: 1.15rem;
+}
+
+.section-card p {
+    margin: 0;
+    color: var(--text-muted);
+}
+
+.section-icon {
+    display: inline-grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 0.7rem;
+    background: color-mix(in srgb, var(--section-color, var(--accent)) 14%, transparent);
+    color: var(--section-color, var(--accent));
+}
+
+.section-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    margin-top: auto;
+    padding-top: 0.75rem;
+    color: var(--section-color);
+    font-weight: 600;
+    font-size: 0.9rem;
+}
+
+/* ---- Empty state ---- */
+.empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 3.5rem 1.5rem;
+    border: 1px dashed var(--border);
+    border-radius: 0.9rem;
+    background: var(--surface);
+    text-align: center;
+}
+
+.empty-state h2 {
+    margin-top: 0.5rem;
+    font-size: 1.1rem;
+}
+
+.empty-state p {
+    margin: 0;
+    color: var(--text-muted);
+}
+
+/* ---- Button ---- */
+.button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.6rem 1rem;
+    border-radius: 0.5rem;
+    background: var(--accent);
+    color: var(--accent-contrast);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+/* ---- Blazor defaults ---- */
 .valid.modified:not([type=checkbox]) {
     outline: 1px solid #26b050;
 }
@@ -52,14 +252,14 @@
 
     .loading-progress circle {
         fill: none;
-        stroke: #e0e0e0;
+        stroke: var(--border);
         stroke-width: 0.6rem;
         transform-origin: 50% 50%;
         transform: rotate(-90deg);
     }
 
         .loading-progress circle:last-child {
-            stroke: #1b6ec2;
+            stroke: var(--accent);
             stroke-dasharray: calc(3.141 * var(--blazor-load-percentage, 0%) * 0.8), 500%;
             transition: stroke-dasharray 0.05s ease-in-out;
         }
