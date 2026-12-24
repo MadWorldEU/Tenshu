@@ -12,10 +12,12 @@
   </Folder>
   <Folder Name="/Sources/Controllers/">
     <Project Path="Sources\MadWorldEU.Tenshu.Controllers.Api\Api.csproj" />
+    <Project Path="Sources\MadWorldEU.Tenshu.Controllers.MigrationService\MigrationService.csproj" />
     <Project Path="Sources\MadWorldEU.Tenshu.Controllers.Portal\Portal.csproj" />
   </Folder>
   <Folder Name="/Sources/Core/">
     <Project Path="Sources\MadWorldEU.Tenshu.Core.Application\Application.csproj" />
+    <Project Path="Sources\MadWorldEU.Tenshu.Core.BuildingBlocks\BuildingBlocks.csproj" />
     <Project Path="Sources\MadWorldEU.Tenshu.Core.Contracts\Contracts.csproj" />
     <Project Path="Sources\MadWorldEU.Tenshu.Core.Domain\Domain.csproj" />
   </Folder>
