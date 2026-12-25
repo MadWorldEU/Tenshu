@@ -24,6 +24,9 @@
         case "arrow-right":
             <path d="M5 12h14" /><path d="m13 6 6 6-6 6" />
             break;
+        case "trash":
+            <path d="M4 7h16" /><path d="M10 11v6M14 11v6" /><path d="M6 7l1 13h10l1-13" /><path d="M9 7V4h6v3" />
+            break;
         case "plus":
             <path d="M12 5v14M5 12h14" />
             break;
@@ -34,7 +37,7 @@
 </svg>
 
 @code {
-    /// <summary>The icon to show: home, mail, wallet, running, menu, close, arrow-right, code or plus.</summary>
+    /// <summary>The icon to show: home, mail, wallet, running, menu, close, arrow-right, code, plus or trash.</summary>
     [Parameter, EditorRequired]
     public string Name { get; set; } = "";
 

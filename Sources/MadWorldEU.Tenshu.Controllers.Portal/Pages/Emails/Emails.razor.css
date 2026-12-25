@@ -1,9 +1,9 @@
-.registrations, .form-card, .form-error, .field {
+.registrations, .form-card, .form-error, .field, .dialog {
     --danger: #d23b3b;
 }
 
 @media (prefers-color-scheme: dark) {
-    .registrations, .form-card, .form-error, .field {
+    .registrations, .form-card, .form-error, .field, .dialog {
         --danger: #ff7a7a;
     }
 }
@@ -125,6 +125,90 @@ button.button.secondary {
     flex-wrap: wrap;
     gap: 0.75rem;
     margin-top: 1.25rem;
+}
+
+/* ---- Delete ---- */
+.row-actions {
+    width: 1%;
+    text-align: right;
+    white-space: nowrap;
+}
+
+.icon-button {
+    display: inline-flex;
+    padding: 0.4rem;
+    border: none;
+    border-radius: 0.45rem;
+    background: transparent;
+    color: var(--text-muted);
+    cursor: pointer;
+}
+
+.icon-button.delete:hover,
+.icon-button.delete:focus-visible {
+    background: color-mix(in srgb, var(--danger) 12%, transparent);
+    color: var(--danger);
+}
+
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+}
+
+button.button.danger {
+    background: var(--danger);
+    color: var(--accent-contrast);
+}
+
+.dialog-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    display: grid;
+    place-items: center;
+    padding: 1rem;
+    background: rgb(10 12 18 / 55%);
+}
+
+.dialog {
+    width: min(28rem, 100%);
+    padding: 1.5rem;
+    border: 1px solid var(--border);
+    border-radius: 0.9rem;
+    background: var(--surface);
+    box-shadow: 0 20px 50px rgb(0 0 0 / 30%);
+}
+
+.dialog h2 {
+    margin-bottom: 0.5rem;
+    font-size: 1.15rem;
+}
+
+.dialog p {
+    margin: 0;
+    color: var(--text-muted);
+    overflow-wrap: anywhere;
+}
+
+.dialog p.form-error {
+    margin-top: 1rem;
+    color: var(--danger);
+}
+
+.dialog strong {
+    color: var(--text);
+}
+
+.dialog-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.75rem;
+    margin-top: 1.5rem;
 }
 
 /* ---- Confirmation after saving ---- */
@@ -264,8 +348,9 @@ button.button.secondary {
     }
 
     .registrations tr {
+        position: relative;
         display: block;
-        padding: 0.75rem 1rem;
+        padding: 0.75rem 3.25rem 0.75rem 1rem;
         border-bottom: 1px solid var(--border);
     }
 
@@ -277,5 +362,14 @@ button.button.secondary {
         display: block;
         padding: 0.15rem 0;
         border-bottom: none;
+    }
+
+    /* In a card, the delete button sits in the top-right corner. */
+    .registrations td.row-actions {
+        position: absolute;
+        top: 0.6rem;
+        right: 0.6rem;
+        width: auto;
+        padding: 0;
     }
 }

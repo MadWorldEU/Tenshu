@@ -1,3 +1,4 @@
+using System.Net;
 using System.Text.Json;
 using MadWorldEU.Tenshu.Emails;
 
@@ -32,17 +33,42 @@ public sealed class MailService(IHttpClientFactory factory) : IMailService
         return await ReadResponse<AddEmailRegistrationResponse>(response, cancellationToken);
     }
 
+    /// <summary>Permanently deletes an email registration of the current owner (<c>DELETE /email-registrations/{id}</c>).</summary>
+    /// <param name="id">The identifier of the registration.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns><c>true</c> when the registration was deleted; <c>false</c> when it did not exist (anymore).</returns>
+    public async Task<bool> DeleteEmailRegistration(Guid id, CancellationToken cancellationToken = default)
+    {
+        using var response = await _client.DeleteAsync($"{EmailRegistrationsPath}/{id}", cancellationToken);
+
+        // 404 means the owner has no registration with this id, for example because it was already deleted.
+        if (response.StatusCode == HttpStatusCode.NotFound)
+        {
+            return false;
+        }
+
+        await ThrowIfFailed(response, cancellationToken);
+        return true;
+    }
+
     private static async Task<T> ReadResponse<T>(HttpResponseMessage response, CancellationToken cancellationToken)
     {
-        if (!response.IsSuccessStatusCode)
-        {
-            var problem = await ReadProblem(response, cancellationToken);
-            var message = problem?.Detail ?? $"The API returned {(int)response.StatusCode} {response.ReasonPhrase}.";
-            throw new HttpRequestException(message, null, response.StatusCode);
-        }
+        await ThrowIfFailed(response, cancellationToken);
 
         return await response.Content.ReadFromJsonAsync<T>(cancellationToken)
                ?? throw new HttpRequestException("The API returned an empty response.", null, response.StatusCode);
+    }
+
+    private static async Task ThrowIfFailed(HttpResponseMessage response, CancellationToken cancellationToken)
+    {
+        if (response.IsSuccessStatusCode)
+        {
+            return;
+        }
+
+        var problem = await ReadProblem(response, cancellationToken);
+        var message = problem?.Detail ?? $"The API returned {(int)response.StatusCode} {response.ReasonPhrase}.";
+        throw new HttpRequestException(message, null, response.StatusCode);
     }
 
     // The API describes errors as problem details (RFC 9457); "detail" holds the validation message.

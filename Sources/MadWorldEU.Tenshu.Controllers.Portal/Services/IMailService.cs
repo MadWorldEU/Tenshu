@@ -13,4 +13,10 @@ public interface IMailService
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>The identifier of the new registration.</returns>
     Task<AddEmailRegistrationResponse> AddEmailRegistration(AddEmailRegistrationRequest request, CancellationToken cancellationToken = default);
+
+    /// <summary>Permanently deletes an email registration of the current owner (<c>DELETE /email-registrations/{id}</c>).</summary>
+    /// <param name="id">The identifier of the registration.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns><c>true</c> when the registration was deleted; <c>false</c> when it did not exist (anymore).</returns>
+    Task<bool> DeleteEmailRegistration(Guid id, CancellationToken cancellationToken = default);
 }
