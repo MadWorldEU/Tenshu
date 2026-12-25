@@ -22,4 +22,11 @@ public interface IEmailRepository
     /// <param name="registration">The registration to add.</param>
     /// <param name="cancellationToken">Cancels the save.</param>
     Task Add(EmailRegistration registration, CancellationToken cancellationToken = default);
+
+    /// <summary>Permanently deletes an email registration of an owner. This cannot be undone.</summary>
+    /// <param name="id">The identifier of the registration.</param>
+    /// <param name="owner">The owner of the registration; another owner's registration is never deleted.</param>
+    /// <param name="cancellationToken">Cancels the delete.</param>
+    /// <returns><c>true</c> when the registration was deleted; <c>false</c> when the owner has no registration with this identifier.</returns>
+    Task<bool> Delete(Guid id, UserId owner, CancellationToken cancellationToken = default);
 }

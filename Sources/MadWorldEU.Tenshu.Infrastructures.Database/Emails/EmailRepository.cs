@@ -30,4 +30,15 @@ public sealed class EmailRepository(TenshuDbContext dbContext) : IEmailRepositor
         dbContext.EmailRegistrations.Add(registration);
         await dbContext.SaveChangesAsync(cancellationToken);
     }
+
+    /// <inheritdoc />
+    public async Task<bool> Delete(Guid id, UserId owner, CancellationToken cancellationToken = default)
+    {
+        // A single DELETE statement in the database, without loading the registration first.
+        var deleted = await dbContext.EmailRegistrations
+            .Where(r => r.Id == id && r.Owner == owner)
+            .ExecuteDeleteAsync(cancellationToken);
+
+        return deleted > 0;
+    }
 }

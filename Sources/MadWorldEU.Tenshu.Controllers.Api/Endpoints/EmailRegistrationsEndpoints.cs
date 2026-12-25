@@ -45,6 +45,21 @@ internal static class EmailRegistrationsEndpoints
                 }
             })
             .ProducesProblem(StatusCodes.Status400BadRequest);
+
+            // A hard delete: the registration is removed permanently. Another owner's registration is reported as not found.
+            emailRegistrationsEndpoints.MapDelete("/{id:guid}", async Task<Results<NoContent, NotFound, ProblemHttpResult>> (Guid id, IMediator mediator, CancellationToken cancellationToken) =>
+            {
+                try
+                {
+                    var result = await mediator.Send(new DeleteEmailRegistrationCommand(id, GetCurrentUserId()), cancellationToken);
+                    return result.Deleted ? TypedResults.NoContent() : TypedResults.NotFound();
+                }
+                catch (DomainException exception)
+                {
+                    return TypedResults.Problem(exception.Message, statusCode: StatusCodes.Status400BadRequest);
+                }
+            })
+            .ProducesProblem(StatusCodes.Status400BadRequest);
         }
     }
 
