@@ -1,0 +1,138 @@
+.status {
+    color: var(--text-muted);
+}
+
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem 1.25rem;
+    margin-top: 0.75rem;
+}
+
+/* The shared .button style is written for links; a <button> also needs the browser defaults removed. */
+.retry {
+    border: none;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.check-link {
+    color: var(--emails);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.check-link:hover {
+    text-decoration: underline;
+}
+
+.toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+}
+
+.count {
+    margin: 0;
+    color: var(--text-muted);
+    font-weight: 500;
+}
+
+.search {
+    width: min(22rem, 100%);
+    padding: 0.55rem 0.8rem;
+    border: 1px solid var(--border);
+    border-radius: 0.5rem;
+    background: var(--surface);
+    color: var(--text);
+    font: inherit;
+}
+
+.search:focus {
+    outline: 2px solid var(--emails);
+    outline-offset: -1px;
+}
+
+.table-card {
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: 0.9rem;
+    background: var(--surface);
+}
+
+.registrations {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.registrations th {
+    padding: 0.75rem 1.25rem;
+    border-bottom: 1px solid var(--border);
+    color: var(--text-muted);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-align: left;
+    text-transform: uppercase;
+}
+
+.registrations td {
+    padding: 0.85rem 1.25rem;
+    border-bottom: 1px solid var(--border);
+    overflow-wrap: anywhere;
+}
+
+.registrations tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.registrations tbody tr:hover {
+    background: var(--surface-hover);
+}
+
+.company {
+    font-weight: 600;
+}
+
+.email {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.9rem;
+}
+
+.registrations a {
+    color: var(--emails);
+    text-decoration: none;
+}
+
+.registrations a:hover {
+    text-decoration: underline;
+}
+
+/* On small screens every row becomes a small card. */
+@media (max-width: 640px) {
+    .registrations thead {
+        display: none;
+    }
+
+    .registrations tr {
+        display: block;
+        padding: 0.75rem 1rem;
+        border-bottom: 1px solid var(--border);
+    }
+
+    .registrations tbody tr:last-child {
+        border-bottom: none;
+    }
+
+    .registrations td {
+        display: block;
+        padding: 0.15rem 0;
+        border-bottom: none;
+    }
+}

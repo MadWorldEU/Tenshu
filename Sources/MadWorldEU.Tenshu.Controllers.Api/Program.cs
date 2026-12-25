@@ -18,6 +18,8 @@ builder.Services.AddMediator((MediatorOptions options) =>
     options.GenerateTypesAsInternal = true;
 });
 
+builder.Services.AddCors();
+
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
@@ -26,6 +28,11 @@ if (app.Environment.IsDevelopment())
     app.MapOpenApi();
     app.MapScalarApiReference();
 }
+
+app.UseCors(c => 
+    c.AllowAnyHeader()
+        .AllowAnyMethod()
+        .AllowAnyOrigin());
 
 app.UseHttpsRedirection();
 

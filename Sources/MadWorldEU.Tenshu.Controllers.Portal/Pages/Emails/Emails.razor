@@ -1,4 +1,9 @@
 @page "/emails"
+@using MadWorldEU.Tenshu.Emails
+@using MadWorldEU.Tenshu.Services
+@using Microsoft.AspNetCore.Components.WebAssembly.Hosting
+@inject IMailService MailService
+@inject IWebAssemblyHostEnvironment HostEnvironment
 
 <PageTitle>Emails · Tenshu</PageTitle>
 
@@ -8,8 +13,123 @@
     <p class="lead">Keep track of which email address you used at which company.</p>
 </header>
 
-<section class="empty-state section-emails">
-    <span class="section-icon"><Icon Name="mail" Size="26" /></span>
-    <h2>Nothing here yet</h2>
-    <p>Your email registrations will be listed here.</p>
-</section>
+@if (_error is not null)
+{
+    <section class="empty-state section-emails" role="alert">
+        <span class="section-icon"><Icon Name="mail" Size="26" /></span>
+        <h2>Could not load your email registrations</h2>
+        <p>@_error</p>
+        <div class="actions">
+            <button type="button" class="button retry" @onclick="Load">Try again</button>
+            @if (_unreachable && HostEnvironment.IsDevelopment())
+            {
+                <a class="check-link" href="developer">Check the configuration</a>
+            }
+        </div>
+    </section>
+}
+else if (_registrations is null)
+{
+    <p class="status" role="status">Loading your email registrations…</p>
+}
+else if (_registrations.Count == 0)
+{
+    <section class="empty-state section-emails">
+        <span class="section-icon"><Icon Name="mail" Size="26" /></span>
+        <h2>No email registrations yet</h2>
+        <p>Registrations you add will be listed here.</p>
+    </section>
+}
+else
+{
+    <div class="toolbar">
+        <p class="count">@_registrations.Count @(_registrations.Count == 1 ? "registration" : "registrations")</p>
+        <input class="search" type="search" placeholder="Search company, email or website" aria-label="Search registrations"
+               @bind="_search" @bind:event="oninput" />
+    </div>
+
+    @if (Filtered.Count == 0)
+    {
+        <p class="status">No registrations match “@_search.Trim()”.</p>
+    }
+    else
+    {
+        <div class="table-card">
+            <table class="registrations">
+                <thead>
+                    <tr>
+                        <th scope="col">Company</th>
+                        <th scope="col">Email</th>
+                        <th scope="col">Website</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var registration in Filtered)
+                    {
+                        <tr @key="registration.Id">
+                            <td class="company">@registration.Company</td>
+                            <td class="email">@registration.Email</td>
+                            <td>
+                                <a href="@registration.Website" target="_blank" rel="noopener noreferrer">@DisplayUrl(registration.Website)</a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+}
+
+@code {
+    private IReadOnlyList<EmailRegistrationResponse>? _registrations;
+    private string? _error;
+    private bool _unreachable;
+    private string _search = "";
+
+    private IReadOnlyList<EmailRegistrationResponse> Filtered
+    {
+        get
+        {
+            var registrations = _registrations ?? [];
+            var search = _search.Trim();
+            if (search.Length == 0)
+            {
+                return registrations;
+            }
+
+            return [.. registrations.Where(registration =>
+                registration.Company.Contains(search, StringComparison.OrdinalIgnoreCase)
+                || registration.Email.Contains(search, StringComparison.OrdinalIgnoreCase)
+                || registration.Website.Contains(search, StringComparison.OrdinalIgnoreCase))];
+        }
+    }
+
+    protected override Task OnInitializedAsync() => Load();
+
+    private async Task Load()
+    {
+        _registrations = null;
+        _error = null;
+        _unreachable = false;
+
+        try
+        {
+            var response = await MailService.GetEmailRegistrations();
+            _registrations = response.EmailRegistrations;
+        }
+        catch (HttpRequestException exception)
+        {
+            // Without a status code the API did not answer at all: it is not running, URLs:Api is wrong, or CORS blocked the call.
+            _unreachable = exception.StatusCode is null;
+            _error = _unreachable
+                ? "The API could not be reached. Check that it is running and that the Portal uses the right address."
+                : exception.Message;
+        }
+    }
+
+    // Shows "example.com/path" instead of "https://example.com/path/".
+    private static string DisplayUrl(string url) =>
+        Uri.TryCreate(url, UriKind.Absolute, out var uri)
+            ? (uri.Host + uri.PathAndQuery).TrimEnd('/')
+            : url;
+}
