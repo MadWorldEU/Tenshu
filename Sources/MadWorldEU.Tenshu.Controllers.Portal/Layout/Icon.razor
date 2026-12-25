@@ -24,11 +24,14 @@
         case "arrow-right":
             <path d="M5 12h14" /><path d="m13 6 6 6-6 6" />
             break;
+        case "code":
+            <path d="m8 8-4 4 4 4" /><path d="m16 8 4 4-4 4" /><path d="m14 5-4 14" />
+            break;
     }
 </svg>
 
 @code {
-    /// <summary>The icon to show: home, mail, wallet, running, menu, close or arrow-right.</summary>
+    /// <summary>The icon to show: home, mail, wallet, running, menu, close, arrow-right or code.</summary>
     [Parameter, EditorRequired]
     public string Name { get; set; } = "";
 

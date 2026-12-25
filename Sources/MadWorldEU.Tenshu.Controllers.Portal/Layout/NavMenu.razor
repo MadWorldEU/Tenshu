@@ -1,3 +1,6 @@
+@using Microsoft.AspNetCore.Components.WebAssembly.Hosting
+@inject IWebAssemblyHostEnvironment HostEnvironment
+
 <aside class="sidebar">
     <div class="top-bar">
         <a class="brand" href="">
@@ -32,6 +35,16 @@
             <Icon Name="running" />
             <span>Running</span>
         </NavLink>
+
+        @if (HostEnvironment.IsDevelopment())
+        {
+            <p class="nav-section">Developer</p>
+
+            <NavLink class="nav-link" href="developer">
+                <Icon Name="code" />
+                <span>Configuration</span>
+            </NavLink>
+        }
     </nav>
 </aside>
 

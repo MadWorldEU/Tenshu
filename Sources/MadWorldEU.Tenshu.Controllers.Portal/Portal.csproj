@@ -15,4 +15,8 @@
       <ProjectReference Include="..\MadWorldEU.Tenshu.Core.Contracts\Contracts.csproj" />
     </ItemGroup>
 
+    <ItemGroup>
+      <Folder Include="Pages\Developer\" />
+    </ItemGroup>
+
 </Project>

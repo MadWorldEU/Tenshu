@@ -1,0 +1,199 @@
+@page "/developer"
+@using Microsoft.AspNetCore.Components.WebAssembly.Hosting
+@using Microsoft.Extensions.Configuration
+@inject IConfiguration Configuration
+@inject IWebAssemblyHostEnvironment HostEnvironment
+@inject IHttpClientFactory HttpClientFactory
+@inject HttpClient PortalHttp
+
+<PageTitle>Configuration · Tenshu</PageTitle>
+
+<header class="page-header">
+    <p class="eyebrow"><Icon Name="code" Size="16" /> Developer</p>
+    <h1>Configuration</h1>
+    <p class="lead">The settings the Portal is running with, and where each one comes from.</p>
+</header>
+
+@if (!HostEnvironment.IsDevelopment())
+{
+    <section class="empty-state">
+        <span class="section-icon"><Icon Name="code" Size="26" /></span>
+        <h2>Only available in Development</h2>
+        <p>This page shows the Portal's configuration while developing.</p>
+    </section>
+}
+else
+{
+    <section class="block">
+        <h2>Environment</h2>
+        <dl class="card facts">
+            <dt>Environment</dt>
+            <dd>@HostEnvironment.Environment</dd>
+            <dt>Portal address</dt>
+            <dd><code>@HostEnvironment.BaseAddress</code></dd>
+        </dl>
+    </section>
+
+    <section class="block">
+        <h2>HTTP clients</h2>
+        <p class="hint">The base address each named client really gets, so a missing or invalid URL shows up here.</p>
+        <div class="card">
+            <table>
+                <thead>
+                    <tr><th scope="col">Client</th><th scope="col">Base address</th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var client in _clients)
+                    {
+                        <tr>
+                            <td class="name">@client.Name</td>
+                            <td>
+                                @if (client.Error is null)
+                                {
+                                    <code>@client.BaseAddress</code>
+                                }
+                                else
+                                {
+                                    <span class="error">@client.Error</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="block">
+        <h2>Settings</h2>
+        <div class="settings-toolbar">
+            <p class="hint">When a setting is in more than one source, the last source in the list below wins.</p>
+            <label class="toggle">
+                <input type="checkbox" @bind="_showRuntimeVariables" />
+                Show runtime environment variables (@_settings.Count(setting => setting.IsRuntimeVariable))
+            </label>
+        </div>
+        <div class="card">
+            <table>
+                <thead>
+                    <tr><th scope="col">Key</th><th scope="col">Value</th><th scope="col">Source</th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var setting in _settings.Where(setting => _showRuntimeVariables || !setting.IsRuntimeVariable))
+                    {
+                        <tr>
+                            <td class="name"><code>@setting.Key</code></td>
+                            <td><code>@setting.Value</code></td>
+                            <td class="source">@setting.Source.Name</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <h3>Sources, lowest priority first</h3>
+        <ol class="sources">
+            @foreach (var source in _sources)
+            {
+                <li>@source.Name</li>
+            }
+        </ol>
+    </section>
+}
+
+@code {
+    private const string RuntimeVariablesName = "Runtime environment variables";
+
+    private IReadOnlyList<Source> _sources = [];
+    private IReadOnlyList<Setting> _settings = [];
+    private IReadOnlyList<ClientInfo> _clients = [];
+    private bool _showRuntimeVariables;
+
+    protected override async Task OnInitializedAsync()
+    {
+        _clients = [.. new[] { HttpClientTypes.AnonymousApi, HttpClientTypes.AuthenticatedApi }.Select(DescribeClient)];
+
+        var providers = (Configuration as IConfigurationRoot)?.Providers.ToList() ?? [];
+        _sources = Describe(providers, await FindSettingsFiles());
+
+        _settings = [.. Configuration.AsEnumerable()
+            .Where(setting => setting.Value is not null)
+            .OrderBy(setting => setting.Key, StringComparer.OrdinalIgnoreCase)
+            .Select(setting => new Setting(setting.Key, setting.Value!, FindSource(providers, setting.Key)))];
+    }
+
+    // Blazor loads appsettings.json and then appsettings.{Environment}.json, each only when it exists.
+    // A missing file falls back to index.html, so only a JSON response counts.
+    private async Task<List<string>> FindSettingsFiles()
+    {
+        var files = new List<string>();
+        foreach (var file in new[] { "appsettings.json", $"appsettings.{HostEnvironment.Environment}.json" })
+        {
+            try
+            {
+                using var response = await PortalHttp.GetAsync(file);
+                if (response.IsSuccessStatusCode && response.Content.Headers.ContentType?.MediaType == "application/json")
+                {
+                    files.Add($"wwwroot/{file}");
+                }
+            }
+            catch (HttpRequestException)
+            {
+                // Leave the file out; its settings are then shown as "JSON settings".
+            }
+        }
+
+        return files;
+    }
+
+    // Blazor reads the settings files as streams, so the providers do not know their file names.
+    // They are matched to the files that exist, in the order Blazor loads them.
+    private IReadOnlyList<Source> Describe(List<IConfigurationProvider> providers, List<string> settingsFiles)
+    {
+        var jsonIndex = 0;
+        return [.. providers.Select(provider => provider.GetType().Name switch
+        {
+            "JsonStreamConfigurationProvider" => new Source(provider, settingsFiles.ElementAtOrDefault(jsonIndex++) ?? "JSON settings"),
+            "EnvironmentVariablesConfigurationProvider" => new Source(provider, RuntimeVariablesName),
+            _ => new Source(provider, provider.ToString() ?? provider.GetType().Name),
+        })];
+    }
+
+    // Later sources override earlier ones, so the last source that has the key is the one whose value is used.
+    private Source FindSource(List<IConfigurationProvider> providers, string key)
+    {
+        for (var i = providers.Count - 1; i >= 0; i--)
+        {
+            if (providers[i].TryGet(key, out _))
+            {
+                return _sources[i];
+            }
+        }
+
+        return new Source(null, "Unknown");
+    }
+
+    // Creating the client runs its configuration, so an invalid URL throws here instead of on the first request.
+    private ClientInfo DescribeClient(string name)
+    {
+        try
+        {
+            var client = HttpClientFactory.CreateClient(name);
+            return new ClientInfo(name, client.BaseAddress?.ToString() ?? "(none)", null);
+        }
+        catch (Exception exception)
+        {
+            return new ClientInfo(name, null, $"{exception.GetType().Name}: {exception.Message}");
+        }
+    }
+
+    private sealed record Source(IConfigurationProvider? Provider, string Name);
+
+    private sealed record Setting(string Key, string Value, Source Source)
+    {
+        // The WebAssembly runtime sets these itself (HOME, LANG, PATH, ...), so they are hidden by default.
+        public bool IsRuntimeVariable => Source.Name == RuntimeVariablesName;
+    }
+
+    private sealed record ClientInfo(string Name, string? BaseAddress, string? Error);
+}
