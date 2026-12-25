@@ -20,7 +20,7 @@
         <h2>Could not load your email registrations</h2>
         <p>@_error</p>
         <div class="actions">
-            <button type="button" class="button retry" @onclick="Load">Try again</button>
+            <button type="button" class="button" @onclick="Load">Try again</button>
             @if (_unreachable && HostEnvironment.IsDevelopment())
             {
                 <a class="check-link" href="developer">Check the configuration</a>
@@ -32,51 +32,120 @@ else if (_registrations is null)
 {
     <p class="status" role="status">Loading your email registrations…</p>
 }
-else if (_registrations.Count == 0)
-{
-    <section class="empty-state section-emails">
-        <span class="section-icon"><Icon Name="mail" Size="26" /></span>
-        <h2>No email registrations yet</h2>
-        <p>Registrations you add will be listed here.</p>
-    </section>
-}
 else
 {
-    <div class="toolbar">
-        <p class="count">@_registrations.Count @(_registrations.Count == 1 ? "registration" : "registrations")</p>
-        <input class="search" type="search" placeholder="Search company, email or website" aria-label="Search registrations"
-               @bind="_search" @bind:event="oninput" />
-    </div>
-
-    @if (Filtered.Count == 0)
+    @if (_notice is not null)
     {
-        <p class="status">No registrations match “@_search.Trim()”.</p>
+        <div class="notice" role="status">
+            <span>@_notice</span>
+            <button type="button" class="notice-close" aria-label="Dismiss" @onclick="() => _notice = null">
+                <Icon Name="close" Size="16" />
+            </button>
+        </div>
+    }
+
+    @if (_showForm)
+    {
+        <section class="form-card" aria-labelledby="add-registration-title">
+            <h2 id="add-registration-title">Add registration</h2>
+
+            <EditForm Model="_form" OnValidSubmit="Save">
+                <DataAnnotationsValidator />
+
+                <div class="fields">
+                    <div class="field">
+                        <label for="company">Company</label>
+                        <InputText id="company" @ref="_companyInput" @bind-Value="_form.Company"
+                                   placeholder="Acme Corporation" autocomplete="organization" />
+                        <ValidationMessage For="() => _form.Company" />
+                    </div>
+
+                    <div class="field">
+                        <label for="email">Email address</label>
+                        <InputText id="email" type="email" @bind-Value="_form.Email"
+                                   placeholder="acme@example.com" autocomplete="email" />
+                        <ValidationMessage For="() => _form.Email" />
+                    </div>
+
+                    <div class="field">
+                        <label for="website">Website</label>
+                        <InputText id="website" inputmode="url" @bind-Value="_form.Website"
+                                   placeholder="acme.com" autocomplete="url" />
+                        <ValidationMessage For="() => _form.Website" />
+                    </div>
+                </div>
+
+                @if (_formError is not null)
+                {
+                    <p class="form-error" role="alert">@_formError</p>
+                }
+
+                <div class="form-actions">
+                    <button type="submit" class="button" disabled="@_saving">@(_saving ? "Saving…" : "Save registration")</button>
+                    <button type="button" class="button secondary" disabled="@_saving" @onclick="CloseForm">Cancel</button>
+                </div>
+            </EditForm>
+        </section>
+    }
+
+    @if (_registrations.Count == 0)
+    {
+        @if (!_showForm)
+        {
+            <section class="empty-state section-emails">
+                <span class="section-icon"><Icon Name="mail" Size="26" /></span>
+                <h2>No email registrations yet</h2>
+                <p>Add the first email address you use at a company.</p>
+                <div class="actions">
+                    <button type="button" class="button" @onclick="OpenForm"><Icon Name="plus" Size="16" /> Add registration</button>
+                </div>
+            </section>
+        }
     }
     else
     {
-        <div class="table-card">
-            <table class="registrations">
-                <thead>
-                    <tr>
-                        <th scope="col">Company</th>
-                        <th scope="col">Email</th>
-                        <th scope="col">Website</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach (var registration in Filtered)
-                    {
-                        <tr @key="registration.Id">
-                            <td class="company">@registration.Company</td>
-                            <td class="email">@registration.Email</td>
-                            <td>
-                                <a href="@registration.Website" target="_blank" rel="noopener noreferrer">@DisplayUrl(registration.Website)</a>
-                            </td>
-                        </tr>
-                    }
-                </tbody>
-            </table>
+        <div class="toolbar">
+            <p class="count">@_registrations.Count @(_registrations.Count == 1 ? "registration" : "registrations")</p>
+            <div class="toolbar-actions">
+                <input class="search" type="search" placeholder="Search company, email or website" aria-label="Search registrations"
+                       @bind="_search" @bind:event="oninput" />
+                @if (!_showForm)
+                {
+                    <button type="button" class="button" @onclick="OpenForm"><Icon Name="plus" Size="16" /> Add registration</button>
+                }
+            </div>
         </div>
+
+        @if (Filtered.Count == 0)
+        {
+            <p class="status">No registrations match “@_search.Trim()”.</p>
+        }
+        else
+        {
+            <div class="table-card">
+                <table class="registrations">
+                    <thead>
+                        <tr>
+                            <th scope="col">Company</th>
+                            <th scope="col">Email</th>
+                            <th scope="col">Website</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var registration in Filtered)
+                        {
+                            <tr @key="registration.Id">
+                                <td class="company">@registration.Company</td>
+                                <td class="email">@registration.Email</td>
+                                <td>
+                                    <a href="@registration.Website" target="_blank" rel="noopener noreferrer">@DisplayUrl(registration.Website)</a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
     }
 }
 
@@ -85,6 +154,14 @@ else
     private string? _error;
     private bool _unreachable;
     private string _search = "";
+
+    private bool _showForm;
+    private EmailRegistrationForm _form = new();
+    private InputText? _companyInput;
+    private bool _focusCompany;
+    private bool _saving;
+    private string? _formError;
+    private string? _notice;
 
     private IReadOnlyList<EmailRegistrationResponse> Filtered
     {
@@ -106,9 +183,25 @@ else
 
     protected override Task OnInitializedAsync() => Load();
 
-    private async Task Load()
+    protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        _registrations = null;
+        // Moves the keyboard focus to the first field when the form opens.
+        if (_focusCompany && _companyInput?.Element is { } company)
+        {
+            _focusCompany = false;
+            await company.FocusAsync();
+        }
+    }
+
+    private Task Load() => Fetch(showLoading: true);
+
+    private async Task Fetch(bool showLoading)
+    {
+        if (showLoading)
+        {
+            _registrations = null;
+        }
+
         _error = null;
         _unreachable = false;
 
@@ -124,6 +217,50 @@ else
             _error = _unreachable
                 ? "The API could not be reached. Check that it is running and that the Portal uses the right address."
                 : exception.Message;
+        }
+    }
+
+    private void OpenForm()
+    {
+        _showForm = true;
+        _focusCompany = true;
+        _notice = null;
+        _formError = null;
+    }
+
+    private void CloseForm()
+    {
+        _showForm = false;
+        _form = new EmailRegistrationForm();
+        _formError = null;
+    }
+
+    private async Task Save()
+    {
+        _saving = true;
+        _formError = null;
+
+        try
+        {
+            var request = _form.ToRequest();
+            await MailService.AddEmailRegistration(request);
+
+            CloseForm();
+            _notice = $"Added {request.Email} for {request.Company}.";
+
+            // Reloads without the loading message, so the list does not flash.
+            await Fetch(showLoading: false);
+        }
+        catch (HttpRequestException exception)
+        {
+            // A 400 carries the domain's message, for example "This email address is already registered.".
+            _formError = exception.StatusCode is null
+                ? "The API could not be reached, so the registration was not saved. Please try again."
+                : exception.Message;
+        }
+        finally
+        {
+            _saving = false;
         }
     }
 

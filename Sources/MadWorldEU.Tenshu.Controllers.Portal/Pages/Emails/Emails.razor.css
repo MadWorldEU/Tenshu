@@ -1,3 +1,13 @@
+.registrations, .form-card, .form-error, .field {
+    --danger: #d23b3b;
+}
+
+@media (prefers-color-scheme: dark) {
+    .registrations, .form-card, .form-error, .field {
+        --danger: #ff7a7a;
+    }
+}
+
 .status {
     color: var(--text-muted);
 }
@@ -12,11 +22,138 @@
 }
 
 /* The shared .button style is written for links; a <button> also needs the browser defaults removed. */
-.retry {
-    border: none;
+button.button {
+    border: 1px solid transparent;
     font: inherit;
     font-weight: 600;
     cursor: pointer;
+}
+
+button.button:disabled {
+    opacity: 0.6;
+    cursor: default;
+}
+
+button.button.secondary {
+    border-color: var(--border);
+    background: transparent;
+    color: var(--text);
+}
+
+.toolbar-actions {
+    display: flex;
+    flex: 1 1 24rem;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.75rem;
+}
+
+/* ---- Add registration form ---- */
+.form-card {
+    margin-bottom: 1.5rem;
+    padding: 1.25rem 1.5rem 1.5rem;
+    border: 1px solid var(--border);
+    border-radius: 0.9rem;
+    background: var(--surface);
+}
+
+.form-card h2 {
+    margin-bottom: 1rem;
+    font-size: 1.1rem;
+}
+
+.fields {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+    gap: 1rem;
+}
+
+.field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+}
+
+.field label {
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+/* InputText and ValidationMessage are child components, so these rules need ::deep to reach them. */
+.field ::deep input {
+    width: 100%;
+    padding: 0.55rem 0.8rem;
+    border: 1px solid var(--border);
+    border-radius: 0.5rem;
+    background: var(--background);
+    color: var(--text);
+    font: inherit;
+}
+
+.field ::deep input:focus,
+.field ::deep input.valid.modified {
+    outline: none;
+}
+
+.field ::deep input:focus {
+    border-color: var(--emails);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--emails) 25%, transparent);
+}
+
+.field ::deep input.invalid {
+    outline: none;
+    border-color: var(--danger);
+}
+
+.field ::deep .validation-message {
+    color: var(--danger);
+    font-size: 0.85rem;
+}
+
+.form-error {
+    margin: 1rem 0 0;
+    padding: 0.6rem 0.8rem;
+    border-radius: 0.5rem;
+    background: color-mix(in srgb, var(--danger) 12%, transparent);
+    color: var(--danger);
+    font-weight: 500;
+}
+
+.form-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 1.25rem;
+}
+
+/* ---- Confirmation after saving ---- */
+.notice {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1.25rem;
+    padding: 0.7rem 0.9rem 0.7rem 1rem;
+    border: 1px solid color-mix(in srgb, var(--finances) 35%, transparent);
+    border-radius: 0.6rem;
+    background: color-mix(in srgb, var(--finances) 12%, transparent);
+    font-weight: 500;
+}
+
+.notice-close {
+    display: inline-flex;
+    padding: 0.25rem;
+    border: none;
+    border-radius: 0.35rem;
+    background: transparent;
+    color: var(--text-muted);
+    cursor: pointer;
+}
+
+.notice-close:hover {
+    background: var(--surface-hover);
+    color: var(--text);
 }
 
 .check-link {
@@ -44,8 +181,10 @@
     font-weight: 500;
 }
 
+/* Flex sizing instead of a percentage width, so the search box keeps its size next to the button. */
 .search {
-    width: min(22rem, 100%);
+    flex: 0 1 22rem;
+    min-width: 12rem;
     padding: 0.55rem 0.8rem;
     border: 1px solid var(--border);
     border-radius: 0.5rem;
@@ -116,6 +255,10 @@
 
 /* On small screens every row becomes a small card. */
 @media (max-width: 640px) {
+    .search {
+        flex: 1 1 100%;
+    }
+
     .registrations thead {
         display: none;
     }
